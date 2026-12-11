@@ -68,6 +68,45 @@ $caps = ["activate_plugins"];
 djs_remove_mu_plugin(false);
 check("Einzelseite: Deaktivieren entfernt ihn", is_file($loader), false);
 
+// ---------- Loader selbst ----------
+// Laeuft in einem eigenen PHP-Prozess wie in WordPress: ABSPATH und WP_PLUGIN_DIR gesetzt.
+$run_loader = static function (string $plugin_dir) use ($loader): array {
+    $code = "define('ABSPATH', '/'); define('WP_PLUGIN_DIR', " . var_export($plugin_dir, true) . "); require " . var_export($loader, true) . "; echo 'ende';";
+    exec(escapeshellarg(PHP_BINARY) . " -d display_errors=1 -r " . escapeshellarg($code) . " 2>&1", $out, $status);
+    return [$status, implode("\n", $out)];
+};
+$multisite = false;
+$caps = [];
+djs_create_mu_plugin();
+$plugins = $content_dir . "/plugins";
+[$status, $out] = $run_loader($plugins);
+check("Loader ohne Plugin-Ordner: kein Fatal Error", [$status, $out], [0, "ende"]);
+@mkdir($plugins . "/djs-wallstreet-pro-core", 0755, true);
+file_put_contents($plugins . "/djs-wallstreet-pro-core/core.php", "<?php echo 'core-';");
+[$status, $out] = $run_loader($plugins);
+check("Loader mit Plugin: laedt core.php", [$status, $out], [0, "core-ende"]);
+unlink($plugins . "/djs-wallstreet-pro-core/core.php");
+rmdir($plugins . "/djs-wallstreet-pro-core");
+rmdir($plugins);
+
+// ---------- Erneuern nach einem Update ----------
+file_put_contents($loader, "<?php // alt");
+djs_refresh_mu_plugin();
+check("Erneuern ohne Recht laesst den alten Loader", file_get_contents($loader), "<?php // alt");
+$caps = ["activate_plugins"];
+djs_refresh_mu_plugin();
+check("Erneuern ersetzt den veralteten Loader", file_get_contents($loader), djs_mu_plugin_code());
+$multisite = true;
+file_put_contents($loader, "<?php // alt");
+djs_refresh_mu_plugin();
+check("Multisite: Erneuern nur mit manage_network_plugins", file_get_contents($loader), "<?php // alt");
+$caps = ["activate_plugins", "manage_network_plugins"];
+djs_refresh_mu_plugin();
+check("Multisite: Erneuern mit manage_network_plugins", file_get_contents($loader), djs_mu_plugin_code());
+unlink($loader);
+djs_refresh_mu_plugin();
+check("Fehlender Loader wird nicht neu angelegt", is_file($loader), false);
+
 array_map("unlink", glob($content_dir . "/mu-plugins/*") ?: []);
 @rmdir($content_dir . "/mu-plugins");
 @rmdir($content_dir);

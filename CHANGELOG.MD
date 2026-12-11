@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2
+
+### Fixed
+
+-   The loader `mu-plugins/djs-core-loader.php` only loads `core.php` if it exists. Before, deleting the plugin folder without deactivating the plugin first broke every request in the network with a fatal error.
+-   An existing loader is brought up to date in the admin area (users with `manage_network_plugins`, on a single site `activate_plugins`) when its content differs; before, it was only written on activation. A missing loader is not created again.
+-   `Update URI` pointed to the releases of the post-types plugin instead of this plugin.
+
+### Tests
+
+-   `tests/mu-plugin.test.php` runs the generated loader in its own PHP process with and without the plugin folder and checks the refresh rules.
+
 ## 1.0.1
 
 ### Security

@@ -9,25 +9,40 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-function djs_create_mu_plugin() {
+function djs_mu_plugin_file(): string {
+    return WP_CONTENT_DIR . '/mu-plugins/djs-core-loader.php';
+}
+
+/**
+ * Inhalt des Loaders. Er prueft, ob das Plugin noch da ist: Wird der Plugin-Ordner geloescht, ohne
+ * das Plugin vorher zu deaktivieren, liefe sonst jede Anfrage im Netzwerk in einen Fatal Error.
+ */
+function djs_mu_plugin_code(): string {
     $my_plugin = DJS_CORE_PLUGIN . '/core.php';
-    $mu_plugin_dir = WP_CONTENT_DIR . '/mu-plugins/';
-    $mu_plugin_file = $mu_plugin_dir . 'djs-core-loader.php';
 
-    if (!is_dir($mu_plugin_dir)) {
-        mkdir($mu_plugin_dir, 0755, true);
-    }
-
-    $mu_plugin_code = <<<PHP
+    return <<<PHP
 <?php
 /**
  * Loader for DJS-Wallstreet-Pro-Core
  */
 
-if (defined('ABSPATH')) {
+if (defined('ABSPATH') && is_file(WP_PLUGIN_DIR . '/{$my_plugin}')) {
     require_once WP_PLUGIN_DIR . '/{$my_plugin}';
 }
 PHP;
+}
+
+/**
+ * Schreibt den Loader, wenn er fehlt oder veraltet ist.
+ */
+function djs_create_mu_plugin() {
+    $mu_plugin_file = djs_mu_plugin_file();
+    $mu_plugin_dir = dirname($mu_plugin_file);
+    $mu_plugin_code = djs_mu_plugin_code();
+
+    if (!is_dir($mu_plugin_dir)) {
+        mkdir($mu_plugin_dir, 0755, true);
+    }
 
     if (!file_exists($mu_plugin_file) || file_get_contents($mu_plugin_file) !== $mu_plugin_code) {
         // Atomar schreiben: Jede Anfrage im Netzwerk laedt diese Datei - eine halb geschriebene
@@ -45,6 +60,21 @@ PHP;
 }
 
 /**
+ * Bringt einen vorhandenen Loader nach einem Update auf den neuen Stand - geschrieben wird er sonst
+ * nur beim Aktivieren. Fehlt er, bleibt er weg (das Plugin wurde dann bewusst deaktiviert). Nur fuer
+ * Nutzer, die Plugins im ganzen Netzwerk bzw. auf der Einzelseite verwalten duerfen.
+ */
+function djs_refresh_mu_plugin() {
+    if (!current_user_can(is_multisite() ? 'manage_network_plugins' : 'activate_plugins')) {
+        return;
+    }
+    $mu_plugin_file = djs_mu_plugin_file();
+    if (is_file($mu_plugin_file) && file_get_contents($mu_plugin_file) !== djs_mu_plugin_code()) {
+        djs_create_mu_plugin();
+    }
+}
+
+/**
  * Entfernt den Loader beim Deaktivieren. Im Multisite laedt er das Plugin fuer alle Seiten des
  * Netzwerks; ein Site-Admin, der es nur auf seiner Seite deaktiviert, darf ihn deshalb nicht loeschen.
  *
@@ -55,7 +85,7 @@ function djs_remove_mu_plugin($network_wide = false) {
         return;
     }
 
-    $mu_plugin_file = WP_CONTENT_DIR . '/mu-plugins/djs-core-loader.php';
+    $mu_plugin_file = djs_mu_plugin_file();
     if (file_exists($mu_plugin_file)) {
         unlink($mu_plugin_file);
     }

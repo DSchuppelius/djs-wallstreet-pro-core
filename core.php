@@ -2,9 +2,9 @@
 /*
 Plugin Name: DJS-Wallstreet-Pro Core
 Plugin URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core
-Update URI: https://github.com/DSchuppelius/djs-wallstreet-pro-post-types/releases/latest/
+Update URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core/releases/latest/
 Description: Core plugin for DJS-Wallstreet-Pro theme and extensions. Provides shared functionalities and the DJS_Base class.
-Version: 1.0.1
+Version: 1.0.2
 Author: Daniel Jörg Schuppelius
 Author URI: https://schuppelius.org
 License: GNU General Public License v3 or later
@@ -40,7 +40,7 @@ if (!class_exists('DJS_Wallstreet_Pro_Core')) {
         protected function setup_globals() {
             parent::setup_globals();
             /** Versions **********************************************************/
-            $this->version = '1.0.1';
+            $this->version = '1.0.2';
         }
     }
 }
@@ -51,3 +51,5 @@ DJS_Wallstreet_Pro_Core::instance();
 register_activation_hook(__FILE__, 'djs_create_mu_plugin');
 // Beim Deaktivieren des Plugins das MU-Plugin entfernen - der Loader gilt fuer das ganze Netzwerk
 register_deactivation_hook(__FILE__, 'djs_remove_mu_plugin');
+// Nach einem Update einen vorhandenen, veralteten Loader erneuern
+add_action('admin_init', 'djs_refresh_mu_plugin');
