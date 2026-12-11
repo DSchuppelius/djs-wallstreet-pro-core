@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 if (!function_exists("remove_umlaut")) {
     function remove_umlaut($str) {
@@ -33,17 +34,24 @@ if (!function_exists("strip_all")) {
 }
 
 if (!function_exists("sanitize_link_field")) {
+    /**
+     * Text mit Links (Customizer: Fusszeile, Hinweise zu externen Inhalten).
+     * Erlaubt sind nur <a> mit href, title, target und rel - alles andere (on*-Attribute, style,
+     * weitere Tags) entfernt kses, href durchlaeuft die Protokollpruefung (kein javascript:).
+     * Site-Admins im Multisite haben kein unfiltered_html; dieses Feld darf ihnen keinen Weg
+     * zu Skripten oeffnen.
+     */
     function sanitize_link_field($str) {
-        $result = strip_comments($str);
-        $result = strip_tags($result, "<a>");
-        preg_match_all('/<a[^>]+href=([\'"])(?<href>.+?)\1[^>]*>/i', $result, $link_results);
+        $result = strip_comments((string) $str);
 
-        if(!empty($link_results))
-            if(array_key_exists('href', $link_results))
-                foreach($link_results['href'] as $link_result)
-                    $result = str_replace($link_result, esc_url($link_result), $result);
-
-        return $result;
+        return wp_kses($result, [
+            "a" => [
+                "href" => true,
+                "title" => true,
+                "target" => true,
+                "rel" => true,
+            ],
+        ]);
     }
 }
 

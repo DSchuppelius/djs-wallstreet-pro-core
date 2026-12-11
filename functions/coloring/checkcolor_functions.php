@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or die('Hm, Are you ok?');
 if (!function_exists('is_dark_color')) {
     /**
      * very simple luminance check – TRUE ⇒ dunkel

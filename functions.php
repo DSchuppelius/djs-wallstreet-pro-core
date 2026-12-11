@@ -7,6 +7,7 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  */
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 if (!defined('DJS_CORE_PLUGIN_DIR')) {
     define("DJS_CORE_PLUGIN", dirname(plugin_basename( __FILE__ )));
