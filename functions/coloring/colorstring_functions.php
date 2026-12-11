@@ -1,4 +1,5 @@
 <?php
+defined('ABSPATH') or die('Hm, Are you ok?');
 
 if ( ! function_exists( 'maybe_hex_prefix' ) ) {
     /**
