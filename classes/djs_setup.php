@@ -13,30 +13,24 @@ require_once __DIR__ . "/djs_base.php";
 
 if(!class_exists('DJS_Setup')) {
     abstract class DJS_Setup extends DJS_Base {
-        protected array $current_data;
-
         // Vorgaben dieses Ladens uebersetzt? Eigene Eigenschaft, nicht in $data (dort hinge es sonst
         // als Schluessel zwischen den Vorgaben)
         protected bool $translations_applied = false;
 
+        /**
+         * Gespeicherter Wert aus wallstreet_pro_options, sonst die (uebersetzte) Vorgabe des Setups.
+         * Der gespeicherte Wert kommt bei jedem Aufruf frisch aus get_option(): So gelten die Vorschau
+         * des Customizers (deren Filter kommen erst mit wp_loaded, nach dem Anlegen der Setups),
+         * Aenderungen in derselben Anfrage und switch_to_blog(). get_option() haelt die Option im
+         * Speicher. Die Vorgaben baut das Setup nur einmal - frueher lud get() das ganze Setup neu,
+         * sobald eine uebersetzte Vorgabe vom Ursprungstext abwich, also fast bei jedem Aufruf.
+         */
         public function get($key) {
-            $result = null;
-
-            if (array_diff($this->data, $this->get_initial_setup()) != []) {
-                $this->load_current_setup();
+            $saved = get_option("wallstreet_pro_options", []);
+            if (!is_array($saved) || !array_key_exists($key, $saved)) {
+                return $this->__get($key);
             }
-
-            if (array_key_exists($key, $this->current_data)) {
-                if(is_bool($this->__get($key))) {
-                    $result = sanitize_boolean_field($this->current_data[$key]);
-                } else {
-                    $result = $this->current_data[$key];
-                }
-            } else {
-                $result = $this->__get($key);
-            }
-
-            return $result;
+            return is_bool($this->__get($key)) ? sanitize_boolean_field($saved[$key]) : $saved[$key];
         }
 
         // @return initial_setup|null
@@ -46,7 +40,6 @@ if(!class_exists('DJS_Setup')) {
         protected function load_current_setup() {
             $this->data = $this->get_initial_setup();
             $this->translations_applied = false;
-            $this->current_data = $this->get_current_setup();
 
             if ($this->is_safe_to_translate()) {
                 $this->apply_translations();
@@ -55,9 +48,7 @@ if(!class_exists('DJS_Setup')) {
             }
         }
 
-        // Uebersetzt die Vorgaben; gespeicherte Werte gehen ihnen danach wie vorher vor. Frueher schrieb
-        // eine spaete Uebersetzung die Vorgaben auch ueber die gespeicherten Werte - in einer Sprache
-        // ohne Uebersetzung (Englisch) blieb das so, eigene Texte zeigten wieder die Vorgabe.
+        // Uebersetzt die Vorgaben; gespeicherte Werte gehen ihnen in get() immer vor
         public function apply_translations() {
             if ($this->translations_applied) return;
 
@@ -68,7 +59,6 @@ if(!class_exists('DJS_Setup')) {
             }
 
             $this->translations_applied = true;
-            $this->current_data = $this->get_current_setup();
         }
 
         // WordPress meldet seit 6.7 jede Uebersetzung vor after_setup_theme als zu frueh - auch im
@@ -77,6 +67,7 @@ if(!class_exists('DJS_Setup')) {
             return did_action('after_setup_theme') > 0;
         }
 
+        // Alle Werte: gespeicherte ueber den Vorgaben, frisch wie get()
         public function get_current_setup() {
             return wp_parse_args(get_option("wallstreet_pro_options", []), $this->data);
         }

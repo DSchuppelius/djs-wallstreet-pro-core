@@ -7,11 +7,13 @@
  * License      : GNU General Public License v3 or later
  * License Uri  : http://www.gnu.org/licenses/gpl.html
  *
- * Tests fuer die Uebersetzung der Vorgaben in DJS_Setup, ohne WordPress:
+ * Tests fuer DJS_Setup (Vorgaben, Uebersetzung, get()), ohne WordPress:
  *   php tests/setup-translations.test.php
  * WordPress meldet seit 6.7 jede Uebersetzung vor after_setup_theme ("too early"); auch im
  * Adminbereich laden Plugins davor. Wird ein Setup frueher angelegt, uebersetzt es seine Vorgaben
  * erst dort - gespeicherte Werte (wallstreet_pro_options) gelten trotzdem, in jeder Sprache.
+ * get() liest den gespeicherten Wert bei jedem Aufruf frisch (Customizer-Vorschau, Aenderung in
+ * derselben Anfrage) und baut die Vorgaben dafuer nicht neu.
  * Rueckgabewert 1, wenn eine Pruefung fehlschlaegt.
  */
 if (PHP_SAPI !== "cli") {
@@ -55,6 +57,10 @@ function fire(string $hook): void {
 require dirname(__DIR__) . "/classes/djs_setup.php";
 
 final class Probe_Setup extends DJS_Setup {
+    // Wie oft wurden Vorgaben und Uebersetzungen gebaut?
+    public static int $built = 0;
+    public static int $translated = 0;
+
     public static function instance() {
         $instance = new self();
         $instance->load_current_setup();
@@ -62,10 +68,12 @@ final class Probe_Setup extends DJS_Setup {
     }
 
     protected function get_initial_setup() {
+        self::$built++;
         return ["title" => "Hello", "text" => "World", "enabled" => true, "count" => 3];
     }
 
     protected function get_translated_setup() {
+        self::$translated++;
         return ["title" => esc_html__("Hello", "probe"), "text" => esc_html__("World", "probe")];
     }
 }
@@ -96,7 +104,7 @@ function request(string $name, array $words, array $saved, bool $in_admin, bool 
     }
     fire("init");
     $checks($setup, $name);
-    // Ein zweiter Abruf liefert dasselbe (get() laedt bei Bedarf neu)
+    // Ein zweiter Abruf liefert dasselbe
     $checks($setup, "$name (erneut)");
 }
 
@@ -120,6 +128,34 @@ foreach ([[false, false, "Website"], [true, false, "Admin"], [false, true, "nach
         check("$name: Schalter aus der Vorgabe", $setup->get("enabled"), true);
     });
 }
+
+// ---------- get(): frisch aus der Option, Vorgaben nur einmal gebaut ----------
+[$actions, $done, $admin, $option, $dictionary, $early] = [[], [], false, ["title" => "Gespeichert"], $german, 0];
+Probe_Setup::$built = Probe_Setup::$translated = 0;
+$setup = Probe_Setup::instance();
+fire("after_setup_theme");
+fire("init");
+for ($i = 0; $i < 50; $i++) {
+    $setup->get("title");
+    $setup->get("text");
+}
+check("50 Abrufe: Vorgaben einmal gebaut", Probe_Setup::$built, 1);
+check("50 Abrufe: einmal uebersetzt", Probe_Setup::$translated, 1);
+// Vorschau des Customizers: ihre Filter auf die Option kommen erst nach dem Anlegen des Setups
+$option = ["title" => "Vorschau", "text" => "Vorschautext"];
+check("Option geaendert: neuer Titel", $setup->get("title"), "Vorschau");
+check("Option geaendert: neuer Text statt Vorgabe", $setup->get("text"), "Vorschautext");
+$option = [];
+check("Option geleert: uebersetzte Vorgabe", $setup->get("title"), "Hallo");
+$option = ["enabled" => "0", "count" => null];
+check("Schalter aus gespeichertem Text", $setup->get("enabled"), false);
+check("gespeichertes null gilt", $setup->get("count"), null);
+check("unbekannter Schluessel", $setup->get("fehlt"), null);
+$option = false;
+check("Option kein Array: Vorgabe", $setup->get("text"), "Welt");
+$option = ["title" => "Gespeichert"];
+check("get_current_setup: gespeichert ueber Vorgaben", $setup->get_current_setup(), ["title" => "Gespeichert", "text" => "Welt", "enabled" => true, "count" => 3]);
+check("nach allen Abrufen: Vorgaben weiter einmal gebaut", Probe_Setup::$built, 1);
 
 echo ($failed ? "$failed von " . ($failed + $passed) . " Pruefungen fehlgeschlagen\n" : "$passed Pruefungen bestanden\n");
 exit($failed ? 1 : 0);
