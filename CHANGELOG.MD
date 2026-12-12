@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5
+
+### Changed
+
+-   `DJS_Setup::get()` reads the saved value from `wallstreet_pro_options` on every call and otherwise returns the (translated) default; the defaults are built once per setup. Before, `get()` reloaded the whole setup (defaults, translations, option) whenever a translated default differed from its original text - in German on nearly every call, in English still on more than half. With a full option (358 keys) the time spent in `get()` per page drops from 17-42 ms to 5-8 ms in the test install; the output of the pages is unchanged.
+-   The Customizer preview, changes within the same request and `switch_to_blog()` now reach `get()` by design: the preview filters on the option only arrive with `wp_loaded`, after the setups are created. Before, only the reloading kept the preview current.
+-   `get_current_setup()` merges the saved values over the defaults freshly as well; the internal copy `current_data` is gone.
+
+### Tests
+
+-   `tests/setup-translations.test.php`: 50 calls of `get()` build and translate the defaults once, a changed option shows at once, an empty or broken option gives the defaults.
+
 ## 1.0.4
 
 ### Fixed

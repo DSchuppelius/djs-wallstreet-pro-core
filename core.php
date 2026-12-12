@@ -4,7 +4,7 @@ Plugin Name: DJS-Wallstreet-Pro Core
 Plugin URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core
 Update URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core/releases/latest/
 Description: Core plugin for DJS-Wallstreet-Pro theme and extensions. Provides shared functionalities and the DJS_Base class.
-Version: 1.0.4
+Version: 1.0.5
 Author: Daniel Jörg Schuppelius
 Author URI: https://schuppelius.org
 License: GNU General Public License v3 or later
@@ -42,7 +42,7 @@ if (!class_exists('DJS_Wallstreet_Pro_Core')) {
         protected function setup_globals() {
             parent::setup_globals();
             /** Versions **********************************************************/
-            $this->version = '1.0.4';
+            $this->version = '1.0.5';
         }
     }
 }
