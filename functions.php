@@ -9,8 +9,11 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
+require_once __DIR__ . "/functions/base/plugin_functions.php";
+
 if (!defined('DJS_CORE_PLUGIN_DIR')) {
-    define("DJS_CORE_PLUGIN", dirname(plugin_basename( __FILE__ )));
+    // Ordner unter wp-content/plugins, auch hinter einem Symlink (djs_plugin_folder)
+    define("DJS_CORE_PLUGIN", djs_plugin_folder(__FILE__));
     define("DJS_CORE_PLUGIN_DIR", plugin_dir_path(__FILE__));
     define("DJS_CORE_PLUGIN_DIR_URI", plugin_dir_url(__FILE__));
     define("DJS_CORE_PLUGIN_ASSETS_PATH", trailingslashit(DJS_CORE_PLUGIN_DIR . "assets"));

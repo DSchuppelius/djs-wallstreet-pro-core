@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.3
+
+### Fixed
+
+-   Files are included with their full path (`__DIR__`). A bare file name is looked up in the current working directory first: running WP-CLI from the theme folder loaded the theme's `functions.php` instead of the plugin's and stopped with `Class "DJS_Base" not found`.
+-   Plugin folder behind a symlink: the loader `mu-plugins/djs-core-loader.php` registers the real path of `core.php` (`wp_register_plugin_realpath()`, as WordPress does for active plugins) before loading it. Before, `plugin_basename()` returned the whole resolved path, so `DJS_CORE_PLUGIN` and the plugin URLs were wrong, and the next loader refresh wrote that wrong path into the loader. Existing loaders are brought up to date on the next admin request.
+-   No loader is written when `core.php` is not found under `wp-content/plugins`; the reason goes to the error log.
+-   Translations of every plugin built on `DJS_Base` (post-types, extensions, AngularJS, multilingual) were not found when the plugin folder is a symlink to a folder with another name (a working copy, a checkout of a branch): the language path used the name of the target folder. Language path and plugin name now come from the new `djs_plugin_folder()`, which uses the folder name below `wp-content/plugins`.
+
+### Tests
+
+-   `tests/includes.test.php` fails on any `include`/`require` with a relative path.
+-   `tests/plugin-folder.test.php` checks `djs_plugin_folder()` and the text domain path and plugin name of `DJS_Base` for a plugin behind a symlink (real WordPress `plugin_basename()`).
+-   `tests/mu-plugin.test.php` checks in a real WordPress `plugin.php` that `core.php` behind a symlink knows its path below `wp-content/plugins`, and that no loader is written without `core.php`.
+
 ## 1.0.2
 
 ### Fixed

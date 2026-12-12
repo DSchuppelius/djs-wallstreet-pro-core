@@ -90,9 +90,10 @@ if(!class_exists('DJS_Base')) {
             return null;
         }
 
-        // Load plugin textdomain.
+        // Load plugin textdomain. Der Weg gilt ab wp-content/plugins: hinter einem Symlink zaehlt der
+        // Name des Verweises, nicht der des Ziels (djs_plugin_folder)
         public function load_plugin_textdomain() {
-            $path = basename(dirname($this->file)) . "/languages";
+            $path = djs_plugin_folder($this->file) . "/languages";
             $result = load_plugin_textdomain($this->plugin_name, false, $path);
 
             if(defined('WP_DEBUG'))
@@ -116,7 +117,7 @@ if(!class_exists('DJS_Base')) {
             $this->basename = apply_filters('djs-wallstreet-pro-extensions_plugin_basenname', plugin_basename($this->file));
             $this->plugin_dir = apply_filters('djs-wallstreet-pro-extensions_plugin_dir_path', plugin_dir_path($this->file));
             $this->plugin_url = apply_filters('djs-wallstreet-pro-extensions_plugin_dir_url', plugin_dir_url($this->file));
-            $this->plugin_name = apply_filters('djs-wallstreet-pro-post-types_plugin_name', dirname($this->basename));
+            $this->plugin_name = apply_filters('djs-wallstreet-pro-post-types_plugin_name', djs_plugin_folder($this->file));
 
             /** Paths *************************************************************/
             $this->includes_dir = apply_filters('djs-wallstreet-pro-extensions_includes_dir', trailingslashit($this->plugin_dir . 'includes'));

@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-require_once "djs_base.php";
+require_once __DIR__ . "/djs_base.php";
 
 if(!class_exists('DJS_Setup')) {
     abstract class DJS_Setup extends DJS_Base {

@@ -4,7 +4,7 @@ Plugin Name: DJS-Wallstreet-Pro Core
 Plugin URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core
 Update URI: https://github.com/DSchuppelius/djs-wallstreet-pro-core/releases/latest/
 Description: Core plugin for DJS-Wallstreet-Pro theme and extensions. Provides shared functionalities and the DJS_Base class.
-Version: 1.0.2
+Version: 1.0.3
 Author: Daniel Jörg Schuppelius
 Author URI: https://schuppelius.org
 License: GNU General Public License v3 or later
@@ -14,8 +14,10 @@ Domain Path: /languages/
 */
 defined('ABSPATH') or die('Hm, Are you ok?');
 
-require_once "functions.php";
-require_once "create_mu_plugin.php";
+// Pfade ab diesem Ordner: ein Dateiname allein wird zuerst im Arbeitsverzeichnis gesucht - ein
+// Aufruf von WP-CLI im Ordner des Themes lud so dessen functions.php
+require_once __DIR__ . "/functions.php";
+require_once __DIR__ . "/create_mu_plugin.php";
 
 if (!class_exists('DJS_Wallstreet_Pro_Core')) {
     final class DJS_Wallstreet_Pro_Core extends DJS_Base {
@@ -40,7 +42,7 @@ if (!class_exists('DJS_Wallstreet_Pro_Core')) {
         protected function setup_globals() {
             parent::setup_globals();
             /** Versions **********************************************************/
-            $this->version = '1.0.2';
+            $this->version = '1.0.3';
         }
     }
 }

@@ -16,6 +16,8 @@ function djs_mu_plugin_file(): string {
 /**
  * Inhalt des Loaders. Er prueft, ob das Plugin noch da ist: Wird der Plugin-Ordner geloescht, ohne
  * das Plugin vorher zu deaktivieren, liefe sonst jede Anfrage im Netzwerk in einen Fatal Error.
+ * Vor dem Laden meldet er den echten Pfad an, wie WordPress bei aktiven Plugins - liegt der Ordner
+ * hinter einem Symlink, kennt plugin_basename() sonst nur den aufgeloesten Pfad.
  */
 function djs_mu_plugin_code(): string {
     $my_plugin = DJS_CORE_PLUGIN . '/core.php';
@@ -27,6 +29,7 @@ function djs_mu_plugin_code(): string {
  */
 
 if (defined('ABSPATH') && is_file(WP_PLUGIN_DIR . '/{$my_plugin}')) {
+    wp_register_plugin_realpath(WP_PLUGIN_DIR . '/{$my_plugin}');
     require_once WP_PLUGIN_DIR . '/{$my_plugin}';
 }
 PHP;
@@ -39,6 +42,12 @@ function djs_create_mu_plugin() {
     $mu_plugin_file = djs_mu_plugin_file();
     $mu_plugin_dir = dirname($mu_plugin_file);
     $mu_plugin_code = djs_mu_plugin_code();
+
+    // Nie ein Loader, der ins Leere zeigt: das Plugin kaeme dann erst nach Plugins, die es brauchen
+    if (!is_file(WP_PLUGIN_DIR . '/' . DJS_CORE_PLUGIN . '/core.php')) {
+        error_log('DJS-Wallstreet-Pro-Core MU-Plugin not written, core.php not found in ' . WP_PLUGIN_DIR . '/' . DJS_CORE_PLUGIN);
+        return;
+    }
 
     if (!is_dir($mu_plugin_dir)) {
         mkdir($mu_plugin_dir, 0755, true);
