@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.4
+
+### Fixed
+
+-   `DJS_Setup` translates its defaults only from `after_setup_theme` on, in the admin area too. Plugins load before that there as well; a setup created while loading (the extensions plugin does) translated at once, and WordPress logged "Translation loading for the `djs-wallstreet-pro-extensions` domain was triggered too early" on every admin request.
+-   Saved values win over the translated defaults again when the translation comes late (setup created before `after_setup_theme`, e.g. on the website). The late translation wrote the defaults over the saved values too; in a language without a translation of the defaults (English) it stayed that way, and own texts showed the default again.
+-   The marker "defaults translated" is a property of its own and no longer one of the keys of the setup.
+
+### Tests
+
+-   `tests/setup-translations.test.php`: no translation before `after_setup_theme` (website, admin), saved values and translated defaults in English and German, created early and late.
+
 ## 1.0.3
 
 ### Fixed

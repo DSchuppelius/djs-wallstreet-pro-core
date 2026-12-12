@@ -3,7 +3,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.0.3
+-   **Version:** 1.0.4
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
@@ -24,6 +24,7 @@ php tests/sanitizer.test.php [path-to-wordpress]
 php tests/mu-plugin.test.php [path-to-wordpress]
 php tests/plugin-folder.test.php [path-to-wordpress]
 php tests/includes.test.php
+php tests/setup-translations.test.php
 ```
 
-`sanitizer.test.php` uses the real `kses` of the WordPress installation the plugin lives in (or the given path); `mu-plugin.test.php` and `plugin-folder.test.php` use its `plugin_basename()` for the symlink cases. `includes.test.php` fails on any `include`/`require` with a relative path.
+`sanitizer.test.php` uses the real `kses` of the WordPress installation the plugin lives in (or the given path); `mu-plugin.test.php` and `plugin-folder.test.php` use its `plugin_basename()` for the symlink cases. `includes.test.php` fails on any `include`/`require` with a relative path. `setup-translations.test.php` runs without WordPress and checks when `DJS_Setup` translates its defaults.
