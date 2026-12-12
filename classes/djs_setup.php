@@ -15,6 +15,10 @@ if(!class_exists('DJS_Setup')) {
     abstract class DJS_Setup extends DJS_Base {
         protected array $current_data;
 
+        // Vorgaben dieses Ladens uebersetzt? Eigene Eigenschaft, nicht in $data (dort hinge es sonst
+        // als Schluessel zwischen den Vorgaben)
+        protected bool $translations_applied = false;
+
         public function get($key) {
             $result = null;
 
@@ -41,35 +45,36 @@ if(!class_exists('DJS_Setup')) {
 
         protected function load_current_setup() {
             $this->data = $this->get_initial_setup();
+            $this->translations_applied = false;
+            $this->current_data = $this->get_current_setup();
 
             if ($this->is_safe_to_translate()) {
                 $this->apply_translations();
             } else {
                 add_action('after_setup_theme', [$this, 'apply_translations'], 20);
             }
-
-            $this->current_data = $this->get_current_setup();
         }
 
+        // Uebersetzt die Vorgaben; gespeicherte Werte gehen ihnen danach wie vorher vor. Frueher schrieb
+        // eine spaete Uebersetzung die Vorgaben auch ueber die gespeicherten Werte - in einer Sprache
+        // ohne Uebersetzung (Englisch) blieb das so, eigene Texte zeigten wieder die Vorgabe.
         public function apply_translations() {
             if ($this->translations_applied) return;
 
-            $translations = $this->get_translated_setup();
-
-            foreach ($translations as $key => $value) {
+            foreach ($this->get_translated_setup() as $key => $value) {
                 if (isset($this->data[$key])) {
                     $this->data[$key] = $value;
-                }
-                if (isset($this->current_data[$key])) {
-                    $this->current_data[$key] = $value;
                 }
             }
 
             $this->translations_applied = true;
+            $this->current_data = $this->get_current_setup();
         }
 
+        // WordPress meldet seit 6.7 jede Uebersetzung vor after_setup_theme als zu frueh - auch im
+        // Adminbereich, wo Plugins ebenfalls davor laden
         protected function is_safe_to_translate(): bool {
-            return is_admin() || did_action('init') || did_action('after_setup_theme');
+            return did_action('after_setup_theme') > 0;
         }
 
         public function get_current_setup() {
