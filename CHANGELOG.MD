@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0
+
+### Fixed
+
+-   Multisite: WordPress' own database update gets through a hidden login (Solid Security "Hide Backend" and similar). After a WordPress update every site brings its database up to date by itself: `wp-admin/admin.php` requests `upgrade.php?step=1` of the site on every admin page load, "Upgrade Network" requests `upgrade.php?step=upgrade_db` of every site. The server makes both requests to itself without a login; a hidden login redirected them. The database stayed old, every admin page waited for the redirect, and "Upgrade Network" still reported success. These requests now carry the login of the user who triggers them:
+    -   only to the update address of a site of this network, exactly as WordPress builds it; `step=1` only for the current site, `upgrade_db` only for users who may upgrade the network;
+    -   only the WordPress login cookies, bound to the host of the target, and without following redirects;
+    -   to another host than the one the browser uses only over https with a verified certificate ("Upgrade Network" itself does not verify it). If that fails, WordPress asks as before, without a login.
+
+### Added
+
+-   Notice for super admins when the database update of a site did not get through, with the result (e.g. `HTTP 302 (/not_found)`) and a link to the site's `upgrade.php`. It stays as long as the database of the site is old: in the network admin for every site, in the admin of a site for that site. The result is stored only when it changes, not on every admin page load.
+
+### Tests
+
+-   `tests/db-upgrade.test.php`: which requests carry the login and which do not, that Requests sends the cookies to no other host (real `WP_Http_Cookie` and Requests), the fallback after a failed certificate check, when a result is stored and when the notice appears.
+
 ## 1.0.6
 
 ### Security
