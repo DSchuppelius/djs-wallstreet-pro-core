@@ -56,3 +56,9 @@ msgstr ""
 #. Author URI of the plugin/theme
 msgid "https://schuppelius.org"
 msgstr ""
+
+#. translators: 1: site address, 2: result of the request, e.g. "HTTP 302 (/not_found)", 3: link to upgrade.php
+#: classes/djs_db_upgrade.php:261
+#, php-format
+msgid "WordPress could not update the database of %1$s: its request to upgrade.php ended with %2$s. To catch up, open %3$s while logged in and start the update."
+msgstr ""

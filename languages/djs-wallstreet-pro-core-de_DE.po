@@ -59,3 +59,9 @@ msgstr "Daniel Jörg Schuppelius"
 #. Author URI of the plugin/theme
 msgid "https://schuppelius.org"
 msgstr "https://schuppelius.org/"
+
+#. translators: 1: site address, 2: result of the request, e.g. "HTTP 302 (/not_found)", 3: link to upgrade.php
+#: classes/djs_db_upgrade.php:261
+#, php-format
+msgid "WordPress could not update the database of %1$s: its request to upgrade.php ended with %2$s. To catch up, open %3$s while logged in and start the update."
+msgstr "WordPress konnte die Datenbank von %1$s nicht aktualisieren: Die Anfrage an upgrade.php endete mit %2$s. Zum Nachholen angemeldet %3$s öffnen und die Aktualisierung starten."
