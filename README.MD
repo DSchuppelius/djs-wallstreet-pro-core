@@ -3,7 +3,7 @@
 ## Developing
 
 -   **Contributors:** DSchuppelius
--   **Version:** 1.0.5
+-   **Version:** 1.0.6
 -   **Requires at least:** 5.3
 -   **Tested up to:** 6.0
 -   **Requires PHP:** 5.6
