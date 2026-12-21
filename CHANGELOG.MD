@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6
+
+### Security
+
+-   `.htaccess`: Git data and tests are no longer delivered by Apache (404). Before, `.git/config` could be read where the plugin is a Git working copy, and the tests could be run by visitors.
+
 ## 1.0.5
 
 ### Changed
