@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#2 \$domain of function esc_html__ expects literal\-string, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: classes/djs_base.php
