@@ -25,7 +25,7 @@ define("ABSPATH", $wp);
 define("WPINC", "wp-includes");
 
 // Nur Hilfsdateien ohne Datenbank und ohne Bootstrap
-foreach (["plugin.php", "l10n.php", "functions.php", "formatting.php", "class-wp-token-map.php", "html-api/html5-named-character-references.php",
+foreach (["compat-utf8.php", "compat.php", "plugin.php", "l10n.php", "functions.php", "formatting.php", "class-wp-token-map.php", "html-api/html5-named-character-references.php",
           "html-api/class-wp-html-decoder.php", "html-api/class-wp-html-attribute-token.php", "html-api/class-wp-html-span.php",
           "html-api/class-wp-html-text-replacement.php", "html-api/class-wp-html-tag-processor.php", "kses.php", "shortcodes.php"] as $file) {
     if (is_file(ABSPATH . WPINC . "/" . $file)) {
